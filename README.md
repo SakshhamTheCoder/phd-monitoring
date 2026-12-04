@@ -1,54 +1,124 @@
-# Doctoral, Research & Innovation Management Portal
+<div align="center">
 
-A role-based web portal for managing the PhD lifecycle and research administration at Thapar Institute of Engineering and Technology (TIET), Patiala.
+# Research Hub Portal for TIET
 
-Live at [phdportal.thapar.edu](https://phdportal.thapar.edu). Meet the team on the portal's [Team page](https://phdportal.thapar.edu/team).
+**One platform for doctoral workflows, faculty research and academic administration at the Thapar Institute of Engineering and Technology, Patiala.**
 
-> **Source code is private.** This repository holds only the overview, screenshots and architecture notes. The code belongs to the institute project, and the portal handles real academic records.
+[**Open the portal**](https://researchhub.thapar.edu) · [**Get the Android app**](https://play.google.com/store/apps/details?id=edu.thapar.researchhub) · [**Meet the team**](https://researchhub.thapar.edu/team)
 
-## What it does
+![Laravel 11](https://img.shields.io/badge/Laravel-11-FF2D20?logo=laravel&logoColor=white)
+![PHP 8.2](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white)
+![React 18](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)
+![Flutter](https://img.shields.io/badge/Flutter-mobile-02569B?logo=flutter&logoColor=white)
+![MySQL 8](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 
-A doctoral programme runs on approvals. A synopsis, a thesis, an IRB constitution or a semester leave passes through many offices, and each one can approve, reject or return it. Before the portal, that ran on paper forms and spreadsheets: nobody could see where a form had stopped, and rejection reasons got lost in email.
+<img src="docs/screenshots/home-overview.png" alt="Home overview for the administrator, across all departments" width="850">
 
-The portal replaces that with one system:
+</div>
 
-- **Workflow forms.** A dozen-plus doctoral forms (progress reports, synopsis, thesis, IRB constitution, examiner lists, title revision, semester leave, supervisor change and others). Each form carries its own state, its transition history and its rejection reasons.
-- **Configurable approval chains.** Who approves a form, and in what order, is stored as data. Departments with different hierarchies share one workflow engine.
-- **Status tracking and notifications.** Every transition notifies the next approver and the submitter. A failed email never blocks a transition.
-- **Student progress.** Course work, qualifying exams, committee, supervisor allotment, key dates and overall progress on one page per scholar.
-- **Faculty research profiles and publications.** Publications are entered once and linked to faculty and scholar records. Publication data syncs from faculty Scopus profiles.
-- **Research projects.** Internal and external projects with investigators, funding and recruitment.
-- **Progress presentations.** Scheduling with Google Calendar invitations to the student, supervisor and committee.
-- **Undergraduate research fellowship (URF).** Applications, review, reports and dashboards.
-- **Admin tooling.** Departments, courses, faculty, bulk CSV import, attendance for clerks, feature flags and per-role menus.
+> **Source code is private.** This repository holds the overview, screenshots and architecture notes. The code belongs to the institute project, and the portal handles real academic records.
 
-## Roles
+## Why
 
-Doctoral student, supervisor, doctoral committee member, PhD Coordinator, Head of Department, Doctoral Research Advisor, Associate Dean (RDC), Dean (RDC), Director, administrator, clerk, and outside experts with a restricted, no-approval role. Access is checked on the server for every record and document. The browser never decides.
+Doctoral administration, research records, projects, attendance and fellowships lived in separate sheets, mailboxes and registers. A submission was hard to trace, rejection reasons were not stored, the same publication was typed in several times, and supervisors were allotted from memory.
+
+The portal replaces that with one authenticated, role-aware, auditable system, reachable from a browser and a phone. Every submission shows its current stage, its history and the reason for any rejection.
+
+## At a glance
+
+| 14 | 12 | 922 | 667 | 789 |
+|:---:|:---:|:---:|:---:|:---:|
+| roles | PhD forms approved online | scholars on record | faculty on record | automated test methods |
+
+<sub>Record counts as of 1 December 2026.</sub>
+
+## Features
+
+| Module | What it does |
+|---|---|
+| **Doctoral workflows** | Supervisor allocation and change, IRB constitution, revision and extension, change of status, list of examiners, semester off, synopsis, title revision, thesis submission and extension. Finishing one form opens the next ones. |
+| **Progress monitoring** | Evaluation semesters, bulk scheduling of presentations with calendar invitations, supervisor and committee review, and a progress chart for every scholar. |
+| **Faculty research** | Research profiles, publications synced from Elsevier Scopus and completed from OpenAlex and Crossref, DOI lookup, institute publication dashboard. |
+| **Projects** | Objectives, SDGs, manpower, budget heads and milestones. |
+| **Undergraduate research fellowship** | Rounds, faculty projects, applications, selection, mentors and progress reports. |
+| **Attendance and leave** | Daily attendance, leave quotas and balances, department-scoped views. |
+| **Supervisor recommender** | Advisory ranking of faculty by topic match (TF-IDF) and remaining supervision capacity. It runs inside the portal, and people make the final allotment. |
+| **Dashboards and administration** | Role-scoped home overview, CSV imports with dry run, account merging, feature switches and maintenance mode. |
+
+## Screenshots
+
+| Scholar home | Available forms |
+|:---:|:---:|
+| <img src="docs/screenshots/scholar-home.png" alt="Scholar home page of a demonstration account"> | <img src="docs/screenshots/forms.png" alt="Forms available to a scholar"> |
+| **Institute publications** | **Undergraduate research fellowship** |
+| <img src="docs/screenshots/publications.png" alt="Institute publications dashboard"> | <img src="docs/screenshots/urf.png" alt="Fellowship projects and rounds"> |
+
+### Mobile app
+
+<div align="center">
+<img src="docs/screenshots/mobile-forms.png" alt="Forms in the mobile app" width="260">
+<img src="docs/screenshots/mobile-attendance.png" alt="Attendance in the mobile app" width="260">
+<img src="docs/screenshots/mobile-courses.png" alt="Courses in the mobile app" width="260">
+</div>
+
+## How it works
+
+```mermaid
+flowchart TB
+    W[React web client] -->|REST over HTTPS, bearer token| A
+    M[Flutter mobile app] -->|REST over HTTPS, bearer token| A
+    subgraph A[Laravel API]
+        V[Server-described pages and forms]
+        E[Workflow engine]
+        R[Role and capability checks]
+        N[Notifications and audit trail]
+    end
+    A --> D[(MySQL and private file store)]
+    A --> X[Google OAuth and Calendar, Turnstile, SMTP, Scopus, OpenAlex, Crossref]
+```
+
+- **Server-driven interface.** Each page and form is described once on the server, for the person reading it. Web and mobile render the same description.
+- **One workflow engine.** Each form type carries an ordered list of approving roles. A rejection is a recorded step that returns the form with its reason.
+- **Access decided on the server.** Fourteen roles with department scoping; documents sit in private storage and open only after a check. A person with several roles switches between them.
+- **Notifications after commit.** A failed email never blocks an approval.
+
+Roles: administrator, Dean of Research and Sponsored Projects, Associate Dean (RDC), Vice Chancellor, Pro-Vice Chancellor, Doctoral Research Advisor, Head of Department, PhD Coordinator, faculty supervisor, doctoral committee member, external expert, clerk, PhD scholar and undergraduate fellow.
+
+More detail: [Architecture](docs/architecture.md).
 
 ## Tech stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 18, React Router, Vite, Tailwind CSS, React Hook Form |
-| Backend | Laravel 11 on PHP 8.2, REST API, Laravel Sanctum token auth |
-| Mobile | Flutter and Dart app on the same REST API. Screens are drawn from page and form descriptions the server sends. Session token in the platform keystore. |
-| Database | MySQL with versioned migrations |
-| Integrations | Google OAuth, Google Calendar API, Cloudflare Turnstile, SMTP mail, Scopus |
-| Testing | PHPUnit feature and unit tests, Vitest |
-| Delivery | GitHub Actions triggers a Jenkins pipeline that builds and deploys behind nginx; a queue worker runs under Supervisor |
+| Web | React 18, React Router 6, Vite, Tailwind CSS, React Hook Form |
+| Mobile | Flutter, on the same REST API |
+| Server | Laravel 11, PHP 8.2, Laravel Sanctum |
+| Database | MySQL 8 with versioned migrations |
+| Integrations | Google OAuth and Calendar, Cloudflare Turnstile, Gmail SMTP, Elsevier Scopus, OpenAlex, Crossref |
+| Testing | PHPUnit, Vitest, Testing Library |
+| Delivery | GitHub Actions triggers a Jenkins build and deploy on the institute server, behind Nginx |
 
-More detail: [Architecture](docs/architecture.md).
+## By the numbers
 
-## Status
+| Measure | Value |
+|---|---|
+| Server code | 47,197 lines |
+| Web client code | 26,012 lines |
+| Database | 197 migrations, 85 tables |
+| Tests | 789 methods in 160 files; no failures in the full run of 3 December 2026 |
+| List and dashboard response | 0.2 to 0.4 s on the server |
+| Recommender latency | 0.08 s median over 534 faculty |
 
-In service at TIET since the first pilot in the Department of Chemical Engineering, now rolling out to other departments. The Flutter mobile app is built on the same API (separate private repository).
 ## Team
 
-Mentor: Dr. Tarunpreet Bhatia, Associate Dean of Strategic Initiatives and Associate Professor, CSED, TIET.
+Capstone project CPG 2026-173, Computer Science and Engineering Department, TIET.
 
-Built by Aadi Jain, Abhinav Jain, Akarsh Srivastava, Nandini Jain, Arnav Raj Singh, Ishwin, Manjot Kaur, Sakshham Bhagat and Saumil Makkar.
+**Mentor:** Dr. Tarunpreet Bhatia, Associate Professor, CSED.
+
+**Capstone team:** Sakshham Bhagat, Manjot Kaur, Saumil Makkar, Arnav Raj Singh and Ishwin.
+
+**Also built by:** Aadi Jain, Abhinav Jain, Akarsh Srivastava and Nandini Jain.
 
 ## Contact
 
-Open an issue on this repository, or find the team on the portal's Team page.
+Open an issue on this repository, or find the team on the portal's [Team page](https://researchhub.thapar.edu/team).

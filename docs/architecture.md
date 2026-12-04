@@ -17,7 +17,7 @@ flowchart LR
     L --> G[Google OAuth<br/>and Calendar]
     L --> T[Cloudflare Turnstile]
     L --> M[SMTP mail]
-    L --> S[Scopus]
+    L --> S[Scopus, OpenAlex, Crossref]
 ```
 
 - **Presentation layer.** The React client renders only what the signed-in role may see and sends every action to the server. It makes no authorization decisions, because a browser check can be bypassed by calling the API directly.
